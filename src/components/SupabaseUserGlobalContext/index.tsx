@@ -6,6 +6,7 @@ import createClient from '../../utils/supabase/component'
 import getErrMsg from "../../utils/getErrMsg";
 import type { AuthTokenResponse } from "@supabase/supabase-js";
 
+<<<<<<< HEAD
 // Note on using window.location for redirects/reloads in this component, instead of Next.js Router
 
 // Context:
@@ -29,12 +30,29 @@ import type { AuthTokenResponse } from "@supabase/supabase-js";
 interface DataProviderData {
   user: AuthTokenResponse["data"]["user"] | null;
   error: string | null;
+=======
+interface DataProviderData {
+  user: AuthTokenResponse["data"]["user"] | null;
+  error: string | null;
+  isLoading: boolean;
+  lastAction: string | null;
+  lastActionSuccess: boolean | null;
+>>>>>>> f984d3b (Initial commit)
 }
 
 interface UserMetadata {
   [index: string]: number | string | boolean | object;
 }
 
+<<<<<<< HEAD
+=======
+interface ActionResult {
+  success: boolean;
+  error?: string;
+  message?: string;
+}
+
+>>>>>>> f984d3b (Initial commit)
 export interface SupabaseUserGlobalContextProps {
   children: React.ReactNode;
   defaultRedirectOnLoginSuccess?: string;
@@ -42,6 +60,7 @@ export interface SupabaseUserGlobalContextProps {
 
 export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSuccess}: SupabaseUserGlobalContextProps) => {
   
+<<<<<<< HEAD
   //Setup state
   const [user, setUser] = useState<AuthTokenResponse["data"]["user"] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,48 +71,121 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
     const supabase = createClient();
 
     //Get the session from stored credentials (not from the server)
+=======
+  // Setup state
+  const [user, setUser] = useState<AuthTokenResponse["data"]["user"] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [lastAction, setLastAction] = useState<string | null>(null);
+  const [lastActionSuccess, setLastActionSuccess] = useState<boolean | null>(null);
+
+  // Helper function to get the user and save to state
+  async function getUserAndSaveToState() {
+    const supabase = createClient();
+
+    // Get the session from stored credentials (not from the server)
+>>>>>>> f984d3b (Initial commit)
     let { data: getSessionData, error: getSessionError } = await supabase.auth.getSession();
     if (getSessionError) {
       throw getSessionError;
     }
 
+<<<<<<< HEAD
     //If no session, set user to null
+=======
+    // If no session, set user to null
+>>>>>>> f984d3b (Initial commit)
     if(!getSessionData.session) {
       setUser(null);
       setError(null)
       return;
     }
 
+<<<<<<< HEAD
     //If there is a session, save the user to state
+=======
+    // If there is a session, save the user to state
+>>>>>>> f984d3b (Initial commit)
     const { data, error } = await supabase.auth.getUser();
     if (error) {
       console.error(error);
       throw error;
     }
     setUser(data?.user);
+<<<<<<< HEAD
 
   }
 
   //On initial load, set the session to state
+=======
+  }
+
+  // Helper to track action start
+  const startAction = (actionName: string) => {
+    setIsLoading(true);
+    setLastAction(actionName);
+    setLastActionSuccess(null);
+    setError(null);
+  };
+
+  // Helper to track action success
+  const successAction = (message?: string) => {
+    setIsLoading(false);
+    setLastActionSuccess(true);
+    setError(null);
+  };
+
+  // Helper to track action failure
+  const failAction = (errorMsg: string) => {
+    setIsLoading(false);
+    setLastActionSuccess(false);
+    setError(errorMsg);
+  };
+
+  // On initial load, set the session to state
+>>>>>>> f984d3b (Initial commit)
   useEffect(() => {
     getUserAndSaveToState();
   }, [])
 
+<<<<<<< HEAD
   //Global actions that can be called from plasmic studio
   const actions = useMemo(
     () => ({
       //Login
       login: async (email: string, password: string, successRedirect: string) => {
         try {
+=======
+  // Global actions that can be called from plasmic studio
+  const actions = useMemo(
+    () => ({
+      // Login
+      login: async (email: string, password: string, successRedirect?: string): Promise<ActionResult> => {
+        startAction('login');
+        
+        try {
+          // Validate inputs
+          if (!email || !password) {
+            const msg = 'Email und Passwort sind erforderlich';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+
+>>>>>>> f984d3b (Initial commit)
           const supabase = createClient();
           const { data, error } = await supabase.auth.signInWithPassword({
             email,
             password,
           });
+<<<<<<< HEAD
+=======
+          
+>>>>>>> f984d3b (Initial commit)
           if (error) {
             throw error;
           }
           
+<<<<<<< HEAD
           //Save the session to state
           setUser(data?.session?.user);
           
@@ -103,10 +195,20 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
           //Redirect or reload on success
           if(successRedirect ?? defaultRedirectOnLoginSuccess){
             window.location.href = successRedirect ?? defaultRedirectOnLoginSuccess;
+=======
+          // Save the session to state
+          setUser(data?.session?.user);
+          successAction('Login erfolgreich');
+
+          // Redirect or reload on success
+          if(successRedirect ?? defaultRedirectOnLoginSuccess){
+            window.location.href = successRedirect ?? defaultRedirectOnLoginSuccess ?? '';
+>>>>>>> f984d3b (Initial commit)
           } else {
             window.location.reload();
           }
           
+<<<<<<< HEAD
           return;
 
         } catch (e) {
@@ -116,14 +218,40 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
       },
 
       //requestMagicLinkToEmail
+=======
+          return { success: true, message: 'Login erfolgreich' };
+
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Request Magic Link To Email
+>>>>>>> f984d3b (Initial commit)
       requestMagicLinkToEmail: async (
         email: string, 
         createUserIfNotFound: boolean, 
         userMetadata?: UserMetadata,
         successRedirect?: string, 
         emailRedirect?: string
+<<<<<<< HEAD
       ) => {
         try {
+=======
+      ): Promise<ActionResult> => {
+        startAction('requestMagicLinkToEmail');
+        
+        try {
+          // Validate inputs
+          if (!email) {
+            const msg = 'Email ist erforderlich';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+
+>>>>>>> f984d3b (Initial commit)
           const supabase = createClient();
 
           const options = {
@@ -137,11 +265,15 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
             options
           });
 
+<<<<<<< HEAD
           // Throw errors if present
+=======
+>>>>>>> f984d3b (Initial commit)
           if (error) {
             throw error;
           }
 
+<<<<<<< HEAD
           // Save the session to state
           // Unless there's already a logged in user,
           // It's likely there will be no session to save to state
@@ -152,10 +284,17 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
 
           //Redirect on success
           //Reload is not required
+=======
+          await getUserAndSaveToState();
+          successAction('Magic Link wurde gesendet');
+
+          // Redirect on success
+>>>>>>> f984d3b (Initial commit)
           if(successRedirect){
             window.location.href = successRedirect;
           }
           
+<<<<<<< HEAD
           return;
 
         } catch (e) {
@@ -183,10 +322,41 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
           if(successRedirect) {
             window.location.href = successRedirect;
             // router.push(successRedirect);
+=======
+          return { success: true, message: 'Magic Link wurde an deine Email gesendet' };
+
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Logout
+      logout: async (successRedirect?: string): Promise<ActionResult> => {
+        startAction('logout');
+        
+        try {
+          const supabase = createClient();
+          const { error } = await supabase.auth.signOut();
+          
+          if (error) {
+            throw error;
+          }
+          
+          // Reset the session in state
+          setUser(null);
+          successAction('Logout erfolgreich');
+
+          // Redirect or reload on success
+          if(successRedirect) {
+            window.location.href = successRedirect;
+>>>>>>> f984d3b (Initial commit)
           } else {
             window.location.reload();
           }
 
+<<<<<<< HEAD
           return;
         } catch (e) {
           setError(getErrMsg(e))
@@ -196,6 +366,35 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
       //signUp
       signup: async (email: string, password: string, successRedirect: string, emailRedirect?: string, userMetadata?: UserMetadata) => {
         try {
+=======
+          return { success: true, message: 'Logout erfolgreich' };
+          
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Sign Up
+      signup: async (
+        email: string, 
+        password: string, 
+        successRedirect?: string, 
+        emailRedirect?: string, 
+        userMetadata?: UserMetadata
+      ): Promise<ActionResult> => {
+        startAction('signup');
+        
+        try {
+          // Validate inputs
+          if (!email || !password) {
+            const msg = 'Email und Passwort sind erforderlich';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+
+>>>>>>> f984d3b (Initial commit)
           const supabase = createClient();
           let options = Object.assign({},
             userMetadata && { data: userMetadata },
@@ -207,18 +406,29 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
             password,
             options 
           });
+<<<<<<< HEAD
           if (error) throw error;
           await getUserAndSaveToState();
 
           setError(null);
 
           //Redirect or reload on success
+=======
+          
+          if (error) throw error;
+          
+          await getUserAndSaveToState();
+          successAction('Registrierung erfolgreich');
+
+          // Redirect or reload on success
+>>>>>>> f984d3b (Initial commit)
           if(successRedirect) {
             window.location.href = successRedirect;
           } else {
             window.location.reload();
           }
           
+<<<<<<< HEAD
           // There is potential to include a signup redirect here that would redirect to a page provided in an action parameter
           return true;
         } catch (e) {
@@ -229,6 +439,28 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
       //resetPassword
       resetPasswordForEmail: async (email: string, redirectTo?: string) => {
         try {
+=======
+          return { success: true, message: 'Registrierung erfolgreich' };
+          
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Reset Password For Email
+      resetPasswordForEmail: async (email: string, redirectTo?: string): Promise<ActionResult> => {
+        startAction('resetPasswordForEmail');
+        
+        try {
+          // Validate inputs
+          if (!email) {
+            const msg = 'Email ist erforderlich';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+>>>>>>> f984d3b (Initial commit)
 
           const options = {
             redirectTo: redirectTo || undefined
@@ -236,6 +468,7 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
 
           const supabase = createClient();
           const { error } = await supabase.auth.resetPasswordForEmail(
+<<<<<<< HEAD
             email, // this auth function takes its parameters slightly differently. It doesn't accept named parameters like the other supabase.auth functions.
             options
           );
@@ -255,10 +488,43 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
         // i.e. requiring an expiring token to be passed in the /changepassword URL, validating the token against the supabase DB, only displaying the page if the toekn was valid, otherwise redirect
       updateUserPassword: async (password: string) => {
         try {
+=======
+            email,
+            options
+          );
+          
+          if (error) throw error;
+          
+          await getUserAndSaveToState();
+          successAction('Password-Reset Email gesendet');
+          
+          return { success: true, message: 'Password-Reset Link wurde an deine Email gesendet' };
+          
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Update User Password
+      updateUserPassword: async (password: string): Promise<ActionResult> => {
+        startAction('updateUserPassword');
+        
+        try {
+          // Validate inputs
+          if (!password) {
+            const msg = 'Neues Passwort ist erforderlich';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+
+>>>>>>> f984d3b (Initial commit)
           const supabase = createClient();
           const { error } = await supabase.auth.updateUser({
             password: password
           });
+<<<<<<< HEAD
           if (error) throw error;
           await getUserAndSaveToState();
           setError(null);
@@ -271,6 +537,24 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
       // Update user
       // This action/function assumes the user has an active session (either by having "Logged in" or clicking the password reset confirmation from a recovery email)
       // Full-option user update function using same underlying method as updateUserPassword
+=======
+          
+          if (error) throw error;
+          
+          await getUserAndSaveToState();
+          successAction('Passwort erfolgreich aktualisiert');
+          
+          return { success: true, message: 'Passwort wurde erfolgreich aktualisiert' };
+          
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Update User
+>>>>>>> f984d3b (Initial commit)
       updateUser: async (
         password?: string, 
         email?: string, 
@@ -278,8 +562,22 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
         userMetadata?: UserMetadata, 
         emailRedirect?: string,
         nonce?: string
+<<<<<<< HEAD
       ) => {
         try {
+=======
+      ): Promise<ActionResult> => {
+        startAction('updateUser');
+        
+        try {
+          // Validate that at least one field is provided
+          if (!password && !email && !phone && !userMetadata && !nonce) {
+            const msg = 'Mindestens ein Feld muss aktualisiert werden';
+            failAction(msg);
+            return { success: false, error: msg };
+          }
+
+>>>>>>> f984d3b (Initial commit)
           const supabase = createClient();
           const { error } = await supabase.auth.updateUser(
             {
@@ -293,6 +591,7 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
               emailRedirectTo: emailRedirect || undefined
             }
           );
+<<<<<<< HEAD
           if (error) throw error;
           await getUserAndSaveToState();
           setError(null);
@@ -302,10 +601,33 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
           return;
         }
       },
+=======
+          
+          if (error) throw error;
+          
+          await getUserAndSaveToState();
+          successAction('Profil erfolgreich aktualisiert');
+          
+          return { success: true, message: 'Profil wurde erfolgreich aktualisiert' };
+          
+        } catch (e) {
+          const errMsg = getErrMsg(e);
+          failAction(errMsg);
+          return { success: false, error: errMsg };
+        }
+      },
+
+      // Clear error (useful for dismissing error messages in UI)
+      clearError: () => {
+        setError(null);
+        setLastActionSuccess(null);
+      },
+>>>>>>> f984d3b (Initial commit)
     }),
     [defaultRedirectOnLoginSuccess]
   );
   
+<<<<<<< HEAD
   //Setup the data that will be passed as global context to Plasmic studio
   const dataProviderData: DataProviderData = {
     user,
@@ -313,6 +635,18 @@ export const SupabaseUserGlobalContext = ({children, defaultRedirectOnLoginSucce
   };
 
   //Render the actual components
+=======
+  // Setup the data that will be passed as global context to Plasmic studio
+  const dataProviderData: DataProviderData = {
+    user,
+    error,
+    isLoading,
+    lastAction,
+    lastActionSuccess,
+  };
+
+  // Render the actual components
+>>>>>>> f984d3b (Initial commit)
   return (
     <GlobalActionsProvider
       contextName="SupabaseUserGlobalContext"
